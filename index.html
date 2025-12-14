@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>خبير صيانة الحاسب | PC Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f2ff;
+            --secondary: #7000ff;
+            --dark: #0a0a12;
+            --light: #ffffff;
+            --success: #00ff88;
+            --danger: #ff0055;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent; /* إزالة الوميض عند اللمس في الموبايل */
+        }
+
+        body {
+            background-color: var(--dark);
+            background-image: 
+                linear-gradient(45deg, rgba(112, 0, 255, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(0, 242, 255, 0.05) 0%, transparent 50%);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            user-select: none; /* منع تحديد النصوص */
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .score-box {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Questions */
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .option-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn.correct {
+            background: rgba(0, 255, 136, 0.2) !important;
+            border-color: var(--success) !important;
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background: rgba(255, 0, 85, 0.2) !important;
+            border-color: var(--danger) !important;
+            color: var(--danger);
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Screens */
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .start-info {
+            text-align: center;
+            margin: 2rem 0;
+            color: #aaa;
+        }
+
+        /* Buttons */
+        .btn-main {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3);
+            margin-top: 1rem;
+        }
+
+        .btn-main:active { transform: scale(0.98); }
+
+        /* Timer */
+        .timer-badge {
+            background: var(--dark);
+            border: 2px solid var(--primary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        /* Result */
+        .final-score {
+            font-size: 3.5rem;
+            text-align: center;
+            color: var(--primary);
+            font-weight: 900;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <div id="start-screen" class="screen active">
+            <h1 class="hero-title">خبير صيانة الحاسب</h1>
+            <div class="start-info">
+                <p>🔧 صيانة الهاردوير</p>
+                <p>🔌 الباور سبلاي</p>
+                <p>🖥️ التجميع والأعطال</p>
+            </div>
+            <p style="text-align: center; margin-bottom: 2rem;">هل أنت مستعد للاختبار؟</p>
+            <button id="start-btn" class="btn-main">ابدأ اللعبة</button>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div class="header">
+                <div class="score-box">النقاط: <span id="current-score">0</span></div>
+                <div class="timer-badge" id="timer">15</div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-fill" id="progress-bar"></div>
+            </div>
+
+            <div class="question-text" id="q-text"></div>
+            <div class="options-grid" id="options-area"></div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h2 style="text-align: center;">النتيجة النهائية</h2>
+            <div class="final-score" id="final-result">0</div>
+            <p id="feedback-msg" style="text-align: center; margin-bottom: 2rem;"></p>
+            <button id="restart-btn" class="btn-main">إعادة الاختبار</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ==== قاعدة البيانات (بدون داتا شو) ====
+        const questionsDB = [
+            {
+                q: "ما هو التعريف الصحيح للصيانة الوقائية؟",
+                a: ["إجراءات دورية لحماية الجهاز قبل العطل", "إصلاح الجهاز بعد توقفه تماماً", "تغيير الأجزاء التالفة فقط", "تحديث الويندوز فقط"],
+                c: 0 // الإجابة الصحيحة هي الأولى (index 0)
+            },
+            {
+                q: "الجسر الشمالي (Northbridge) في اللوحة الأم مسؤول عن ربط المعالج بـ:",
+                a: ["القرص الصلب والطابعة", "الذاكرة (RAM) وكارت الشاشة", "منافذ USB والصوت", "لوحة المفاتيح والفأرة"],
+                c: 1
+            },
+            {
+                q: "في وحدة التغذية (Power Supply)، السلك 'الأصفر' يحمل جهداً قدره:",
+                a: ["+5 فولت", "+3.3 فولت", "+12 فولت", "0 فولت (أرضي)"],
+                c: 2
+            },
+            {
+                q: "عند سماع 'صافرة واحدة' (One Beep) عند بدء التشغيل، فهذا يعني غالباً:",
+                a: ["عطل في كارت الشاشة", "الجهاز يعمل بشكل سليم (أو خطأ إنعاش ذاكرة)", "عطل في القرص الصلب", "ارتفاع حرارة المعالج"],
+                c: 1 // ملاحظة: في بعض الأنظمة صافرة واحدة قصيرة تعني تمام العمل، وفي الكتاب ذكرت كعطل إنعاش، سنعتمد سياق الكتاب
+            },
+            {
+                q: "أي نوع من الذاكرة يفقد محتوياته عند انقطاع الكهرباء؟",
+                a: ["ROM", "BIOS", "Hard Disk", "RAM"],
+                c: 3
+            },
+            {
+                q: "لتوصيل قرصين صلبين على كابل IDE واحد، يجب ضبط الـ Jumpers على:",
+                a: ["Master و Slave", "Master و Master", "Slave و Slave", "Cable Select فقط"],
+                c: 0
+            },
+            {
+                q: "قبل لمس الرامات أو المعالج بيدك، يجب عليك:",
+                a: ["غسل اليدين بالماء", "تفريغ الشحنة الاستاتيكية", "تسخين القطعة", "تشغيل الجهاز"],
+                c: 1
+            },
+            {
+                q: "ما هو العيب الرئيسي في الفأرة الميكانيكية (القديمة)؟",
+                a: ["تأثرها بالأتربة واتساخ الكرة", "سعرها الغالي جداً", "تحتاج لسطح زجاجي", "دقتها عالية جداً"],
+                c: 0
+            },
+            {
+                q: "رسالة الخطأ 'CMOS Checksum Error' تدل عادة على:",
+                a: ["تلف القرص الصلب", "انتهاء عمر بطارية اللوحة الأم", "عطل في الشاشة", "امتلاء الذاكرة"],
+                c: 1
+            },
+            {
+                q: "ما هي وظيفة المنصهر (Fuse) في الأجهزة الإلكترونية؟",
+                a: ["تبريد الجهاز", "زيادة سرعة المعالج", "حماية الجهاز من ارتفاع التيار", "تخزين البيانات"],
+                c: 2
+            }
+        ];
+
+        // ==== متغيرات اللعبة ====
+        let currentQIndex = 0;
+        let score = 0;
+        let timeLeft = 15;
+        let timerLoop;
+
+        // ==== عناصر DOM ====
+        const screens = {
+            start: document.getElementById('start-screen'),
+            game: document.getElementById('game-screen'),
+            result: document.getElementById('result-screen')
+        };
+
+        const ui = {
+            score: document.getElementById('current-score'),
+            timer: document.getElementById('timer'),
+            progress: document.getElementById('progress-bar'),
+            question: document.getElementById('q-text'),
+            options: document.getElementById('options-area'),
+            finalScore: document.getElementById('final-result'),
+            feedback: document.getElementById('feedback-msg')
+        };
+
+        // ==== تهيئة الأحداث (Event Listeners) ====
+        // استخدام addEventListener لضمان العمل على الموبايل
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            document.getElementById('restart-btn').addEventListener('click', () => location.reload());
+        });
+
+        // ==== وظائف اللعبة ====
+        function startGame() {
+            showScreen('game');
+            currentQIndex = 0;
+            score = 0;
+            ui.score.innerText = '0';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // إعادة ضبط المؤقت
+            clearInterval(timerLoop);
+            timeLeft = 15;
+            ui.timer.innerText = timeLeft;
+            ui.timer.style.borderColor = 'var(--primary)';
+            ui.timer.style.color = 'white';
+
+            // تحميل السؤال
+            const q = questionsDB[currentQIndex];
+            ui.question.innerText = q.q;
+            ui.options.innerHTML = ''; // مسح الأزرار القديمة
+
+            // تحديث شريط التقدم
+            const progress = (currentQIndex / questionsDB.length) * 100;
+            ui.progress.style.width = `${progress}%`;
+
+            // إنشاء الأزرار
+            q.a.forEach((optText, index) => {
+                const btn = document.createElement('div'); // استخدام div بدلاً من button لتجنب مشاكل التنسيق الافتراضي
+                btn.className = 'option-btn';
+                btn.innerText = optText;
+                // حدث النقر
+                btn.addEventListener('click', () => checkAnswer(index, q.c, btn));
+                ui.options.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function checkAnswer(selected, correct, btnElement) {
+            clearInterval(timerLoop);
+            
+            // منع النقر المتكرر
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+            if (selected === correct) {
+                btnElement.classList.add('correct');
+                score += 10;
+                ui.score.innerText = score;
+            } else {
+                if(btnElement) btnElement.classList.add('wrong'); // إذا انتهى الوقت لن يكون هناك زر مضغوط
+                // إظهار الإجابة الصحيحة
+                allBtns[correct].classList.add('correct');
+            }
+
+            // الانتقال للسؤال التالي
+            setTimeout(() => {
+                currentQIndex++;
+                if (currentQIndex < questionsDB.length) {
+                    loadQuestion();
+                } else {
+                    endGame();
+                }
+            }, 1500);
+        }
+
+        function startTimer() {
+            timerLoop = setInterval(() => {
+                timeLeft--;
+                ui.timer.innerText = timeLeft;
+
+                if (timeLeft <= 5) {
+                    ui.timer.style.borderColor = 'var(--danger)';
+                    ui.timer.style.color = 'var(--danger)';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerLoop);
+                    const q = questionsDB[currentQIndex];
+                    checkAnswer(-1, q.c, null); // -1 تعني لم يتم الاختيار
+                }
+            }, 1000);
+        }
+
+        function endGame() {
+            showScreen('result');
+            ui.finalScore.innerText = score + " / " + (questionsDB.length * 10);
+            
+            if (score >= 80) {
+                ui.feedback.innerText = "ممتاز! أنت مهندس صيانة محترف 🏆";
+                ui.feedback.style.color = "var(--success)";
+            } else if (score >= 50) {
+                ui.feedback.innerText = "جيد، ولكن تحتاج للمراجعة 📚";
+                ui.feedback.style.color = "var(--primary)";
+            } else {
+                ui.feedback.innerText = "حاول مرة أخرى لرفع مستواك 💪";
+                ui.feedback.style.color = "var(--danger)";
+            }
+        }
+
+        function showScreen(name) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[name].classList.add('active');
+        }
+
+    </script>
+</body>
+</html>
